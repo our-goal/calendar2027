@@ -1,4 +1,4 @@
-const V = 'calendar2027-v1.4.4';
+const V = 'calendar2027-v1.4.5';
 const CORE = ["./", "index.html", "manifest.webmanifest", "hijri.json", "favicon.ico", "apple-touch-icon.png", "app-icon-16.png", "app-icon-32.png", "app-icon-48.png", "app-icon-192.png", "app-icon-512.png", "app-icon-1024.png", "app-icon-180.png", "app-icon-152.png", "app-favicon-32.png", "app-favicon-48.png", "app-maskable-192.png", "app-maskable-512.png"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -311,6 +311,16 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 2px 4px;font
 
 .foot{text-align:center;font-size:11px;color:var(--muted);opacity:.85;padding:14px 10px 6px;line-height:1.7}
 .foot b{color:var(--gold2);font-weight:700}
+/* توقيع المطوّر — نفس شكل تذييل الإمساكية */
+.credit{display:flex;justify-content:center;margin:2px 0 6px}
+.credit .cc{direction:ltr;display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:#f6f1e4;color:#0b1d3a;
+  font-weight:800;font-size:12.5px;line-height:1;white-space:nowrap;border:1.5px solid #c9a24b;box-shadow:0 2px 8px rgba(0,0,0,.10);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.credit .cc img{height:20px;width:auto;display:block}
+.credit .cc .ph{font-weight:700;letter-spacing:.2px}
+.p-foot.credit{margin-top:3mm;display:flex;justify-content:center}
+.p-foot.credit .cc{font-size:7.5pt;padding:3px 10px;gap:5px;box-shadow:none;border-width:1px}
+.p-foot.credit .cc img{height:11px}
 .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--rim);color:var(--ink);
   padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:80;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -395,7 +405,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 2px 4px;font
   </main>
 
   <footer class="foot">
-    تصميم وتطوير <b>أحمد عبد العال</b> · <bdi dir="ltr">01229080711</bdi><br>
+    <div id="footCredit"></div>
     <span id="footSrc">التواريخ الهجرية تُحدَّث من نتيجة الهيئة المصرية العامة للمساحة</span>
   </footer>
 
@@ -749,16 +759,42 @@ function expandEvents(year) {
 
 /* ---------- التخزين والإعدادات ---------- */
 var ST = { theme: 'sky', city: 'طنطا', prayerApp: '', method: 'egypt', asr: 0, adj: 0, school: 0, s1s: '2026-09-20', s1e: '2027-01-28', s2s: '2027-02-13', s2e: '2027-06-10', gift: '' };
+/* عزل التخزين: كل مفتاح فيه slug العميل — مفيش عميل يورث إعدادات عميل تاني */
+var SLUG = 'ahmed';
+var DEV_PHONE = '01229080711';
+function K(part) { return 'cal2027.' + (SLUG || 'ahmed') + '.' + part; }
 function loadState() {
-  try { var s = JSON.parse(localStorage.getItem('ny27') || '{}'); for (var k in s) if (s[k] !== undefined) ST[k] = s[k]; } catch (e) { }
-  try { HIJRI_OV = JSON.parse(localStorage.getItem('ny27_hijri') || '{}') || {}; } catch (e) { HIJRI_OV = {}; }
+  var key = K('state'), raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) { }
+  if (!raw) {   /* نقل الإعدادات القديمة (المشتركة) للعميل الحالي مرة واحدة بس */
+    try {
+      var o = localStorage.getItem('ny27');
+      if (o) {
+        localStorage.setItem(key, o); raw = o;
+        var mv = [['ny27_hijri', 'hijri'], ['ny27_mine', 'mine'], ['ny27_tas', 'tas']];
+        for (var i = 0; i < mv.length; i++) {
+          var v = localStorage.getItem(mv[i][0]);
+          if (v !== null) { localStorage.setItem(K(mv[i][1]), v); localStorage.removeItem(mv[i][0]); }
+        }
+        localStorage.removeItem('ny27');
+      }
+    } catch (e) { }
+  }
+  if (raw) { try { var s = JSON.parse(raw); for (var kk in s) if (s[kk] !== undefined) ST[kk] = s[kk]; } catch (e) { } }
+  try { HIJRI_OV = JSON.parse(localStorage.getItem(K('hijri')) || '{}') || {}; } catch (e) { HIJRI_OV = {}; }
 }
-function saveState() { try { localStorage.setItem('ny27', JSON.stringify(ST)); } catch (e) { } }
-function saveHijri() { try { localStorage.setItem('ny27_hijri', JSON.stringify(HIJRI_OV)); } catch (e) { } }
+function saveState() { try { localStorage.setItem(K('state'), JSON.stringify(ST)); } catch (e) { } }
+function saveHijri() { try { localStorage.setItem(K('hijri'), JSON.stringify(HIJRI_OV)); } catch (e) { } }
 function customEvents() {
-  try { return JSON.parse(localStorage.getItem('ny27_mine') || '[]'); } catch (e) { return []; }
+  try { return JSON.parse(localStorage.getItem(K('mine')) || '[]'); } catch (e) { return []; }
 }
-function saveCustom(list) { try { localStorage.setItem('ny27_mine', JSON.stringify(list)); } catch (e) { } }
+function saveCustom(list) { try { localStorage.setItem(K('mine'), JSON.stringify(list)); } catch (e) { } }
+/* توقيع المطوّر — نفس شكل تذييل الإمساكية، ومن غير اسم أي عميل */
+function creditHTML(cls) {
+  return '<div class="' + (cls || 'credit') + '"><div class="cc"><span>developed by</span>' +
+    (typeof OG_LOGO !== 'undefined' ? '<img alt="Our Goal" src="' + OG_LOGO + '">' : '') +
+    '<span class="ph">' + DEV_PHONE + '</span></div></div>';
+}
 
 /* ---------- العميل ---------- */
 var GENERIC = {
@@ -767,7 +803,7 @@ var GENERIC = {
 };
 var CLIENTS = [
   {
-    slug: 'ahmed', theme: 'sky', prayerApp: '', name: 'أحمد عبد العال', title: 'معلم المواد الفلسفية',
+    slug: 'ahmed', theme: 'sky', prayerApp: '', name: 'أحمد عبد العال', title: 'أستاذ المواد الفلسفية',
     phone: '01229080711', wa: '201229080711', fb: 'https://www.facebook.com/share/1CpCcfQSAW/', city: 'طنطا', mark: 'أع',
     logo: window.__AHMED_LOGO__ || ''
   },
@@ -788,7 +824,7 @@ function pickClient() {
     var q = new URLSearchParams(location.search).get('c');
     var h = (location.hash || '').match(/^#\/?([\w.\-]+)/);
     u = (q || (h ? h[1] : '') || '').trim();
-    if (!u && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) u = localStorage.getItem('ny27_c') || '';
+    if (!u && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) u = localStorage.getItem('cal2027.lastSlug') || '';
   } catch (e) { }
   if (!u) return GENERIC;
   var c = CLIENTS.find(function (x) { return x.slug === u.toLowerCase(); });
@@ -967,7 +1003,7 @@ function circleSVG(logo, mark) {
       '<image href="' + logo + '" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/></svg>';
   }
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<text x="50" y="67" text-anchor="middle" font-family="LalezarS,Cairo,sans-serif" font-size="40" fill="#ffb877">' + (mark || '') + '</text></svg>';
+    '<text x="50" y="67" text-anchor="middle" font-family="LalezarS,Cairo,sans-serif" font-size="40" fill="#D9A441">' + (mark || '') + '</text></svg>';
 }
 function markSrc(force) {
   if (window.__LOGO27__) return window.__LOGO27__;
@@ -991,13 +1027,13 @@ function renderSplash() {
   $id('spSub').style.display = C.title ? '' : 'none';
   $id('spContact').style.display = (C.phone || C.wa || C.fb) ? '' : 'none';
   var wm = $id('spWm');
-  if (wm) wm.innerHTML = '<span>developed by</span>' + (typeof OG_LOGO !== 'undefined' ? '<img alt="Our Goal" src="' + OG_LOGO + '">' : '') + '<span class="ph">01229080711</span>';
+  if (wm) wm.innerHTML = '<span>developed by</span>' + (typeof OG_LOGO !== 'undefined' ? '<img alt="Our Goal" src="' + OG_LOGO + '">' : '') + '<span class="ph">' + DEV_PHONE + '</span>';
 }
 
 function renderHeader() {
   var hf = $id('hdrFrame');
   if (C.logo) { hf.className = 'hdr-logo'; hf.innerHTML = circleSVG(C.logo, C.mark); }
-  else { hf.className = 'hdr-logo is-logo'; hf.innerHTML = markImg('hdr-mark') || circleSVG(C.logo, C.mark); }
+  else { hf.className = 'hdr-logo'; hf.innerHTML = circleSVG('', C.mark); }
   $id('hdrName').textContent = C.name || 'السنة الميلادية';
   $id('hdrTitle').textContent = C.title || 'تقويم ٢٠٢٧';
   $id('hdrPhone').textContent = C.phone || '';
@@ -1261,15 +1297,15 @@ function toolConv() {
 /* ---------- المسبحة ---------- */
 function toolTasbih() {
   var phrases = ['سبحان الله', 'الحمد لله', 'الله أكبر', 'لا إله إلا الله', 'أستغفر الله'];
-  var i = 0, n = +(localStorage.getItem('ny27_tas') || 0);
+  var i = 0, n = +(localStorage.getItem(K('tas')) || 0);
   openSheet('<div class="sheet-h"><b>المسبحة</b><button class="x" type="button" data-close>×</button></div>' +
     '<div class="tas"><div class="ph" id="tsPh">' + phrases[0] + '</div><div class="cnt" id="tsN">' + ar(n) + '</div>' +
     '<button class="tap" type="button" id="tsTap">سبّح</button>' +
     '<div class="sw" style="justify-content:center" id="tsSw">' + phrases.map(function (p, k) { return '<button type="button" class="ghost btn" data-p="' + k + '" style="width:auto;border-radius:999px;font-size:12px;padding:6px 10px">' + p + '</button>'; }).join('') + '</div>' +
     '<button class="btn ghost" type="button" id="tsR">تصفير</button></div>');
   var upd = function () { $id('tsN').textContent = ar(n); };
-  $id('tsTap').onclick = function () { n++; localStorage.setItem('ny27_tas', n); upd(); if (navigator.vibrate) navigator.vibrate(8); };
-  $id('tsR').onclick = function () { n = 0; localStorage.setItem('ny27_tas', 0); upd(); };
+  $id('tsTap').onclick = function () { n++; localStorage.setItem(K('tas'), n); upd(); if (navigator.vibrate) navigator.vibrate(8); };
+  $id('tsR').onclick = function () { n = 0; localStorage.setItem(K('tas'), 0); upd(); };
   $id('tsSw').onclick = function (e) {
     var b = e.target.closest('[data-p]'); if (!b) return; i = +b.dataset.p; $id('tsPh').textContent = phrases[i];
   };
@@ -1378,7 +1414,7 @@ function toolAbout() {
     'التواريخ الهجرية محسوبة على تقويم أم القرى، وتُضبط على نتيجة الهيئة المصرية العامة للمساحة (ملف hijri.json + تعديل يدوي).<br><br>' +
     'المواقيت حساب فلكي على إحداثيات المدينة، مش نسخة رسمية.<br><br>' +
     'بدون إعلانات وبدون اشتراك.</div>' +
-    '<div class="row"><span class="l">الإصدار</span><span class="v">١.٤.٤ · بناء ٢٠٢٦١٢٢٣-٤</span></div>');
+    '<div class="row"><span class="l">الإصدار</span><span class="v">١.٤.٥ · بناء ٢٠٢٦١٢٢٣-٥</span></div>');
 }
 
 /* ---------- الصور ---------- */
@@ -1430,14 +1466,12 @@ function drawMonthCanvas(m, opts) {
   var y0 = gy + 34 + rows * (ch + gap) + 18;
   x.fillStyle = gold2; x.font = '700 26px Cairo, sans-serif';
   var lines = evs.slice(0, 4).map(function (e) { return ar(+e.date.slice(8, 10)) + ' ' + MO[m] + ' · ' + e.t; });
-  lines.forEach(function (ln, i) { if (y0 + i * 38 < H - 300) x.fillText(ln, W / 2, y0 + i * 38); });
+  lines.forEach(function (ln, i) { if (y0 + i * 38 < H - 366) x.fillText(ln, W / 2, y0 + i * 38); });
   if (opts.gift) {
-    x.fillStyle = 'rgba(201,162,75,.16)'; x.fillRect(60, H - 250, W - 120, 74);
+    x.fillStyle = 'rgba(201,162,75,.16)'; x.fillRect(60, H - 352, W - 120, 74);
     x.fillStyle = gold2; x.font = '700 40px Cairo, sans-serif';
-    x.fillText('هدية من ' + opts.gift, W / 2, H - 196);
+    x.fillText('هدية من ' + opts.gift, W / 2, H - 302);
   }
-  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '400 22px Cairo, sans-serif';
-  x.fillText((C.phone ? C.phone + ' · ' : '') + 'تصميم وتطوير أحمد عبد العال', W / 2, H - 78);
   return c;
 }
 function withQR(c, cb) {
@@ -1451,8 +1485,42 @@ function withQR(c, cb) {
   img.onerror = function () { cb(c); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
+/* توقيع Our Goal على الكانفس — نفس شكل الإمساكية، من غير اسم أي عميل */
+function drawCredit(c, cb) {
+  var x = c.getContext('2d'), W = c.width, H = c.height;
+  var txt = 'developed by', ph = DEV_PHONE, fs = 24, logoH = 34, gap = 14, padX = 26, padY = 12;
+  function paint(img) {
+    var lw = (img && img.width) ? logoH * img.width / img.height : 0;
+    x.save();
+    x.font = '800 ' + fs + 'px Cairo, sans-serif';
+    var w1 = x.measureText(txt).width;
+    x.font = '700 ' + fs + 'px Cairo, sans-serif';
+    var w3 = x.measureText(ph).width;
+    var inner = w1 + gap + lw + gap + w3;
+    var pw = inner + padX * 2, phh = Math.max(fs, logoH) + padY * 2;
+    var cx = (W - pw) / 2, cy = H - 34 - phh;
+    x.beginPath(); x.roundRect(cx, cy, pw, phh, phh / 2);
+    x.fillStyle = '#f6f1e4'; x.fill();
+    x.strokeStyle = '#c9a24b'; x.lineWidth = 2; x.stroke();
+    x.direction = 'ltr'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    var ty = cy + phh / 2, px = cx + padX;
+    x.fillStyle = '#0b1d3a'; x.font = '800 ' + fs + 'px Cairo, sans-serif';
+    x.fillText(txt, px, ty + 1); px += w1 + gap;
+    if (lw) { try { x.drawImage(img, px, ty - logoH / 2, lw, logoH); } catch (e) { } }
+    px += lw + gap;
+    x.font = '700 ' + fs + 'px Cairo, sans-serif';
+    x.fillText(ph, px, ty + 1);
+    x.restore();
+    if (cb) cb();
+  }
+  var img = new Image();
+  img.onload = function () { paint(img); };
+  img.onerror = function () { paint(null); };
+  img.src = (typeof OG_LOGO !== 'undefined' && OG_LOGO) ? OG_LOGO : '';
+  if (!img.src) paint(null);
+}
 function shareCanvas(c, fname) {
-  withQR(c, function (cc) { cc.toBlob(function (blob) {
+  withQR(c, function (cc) { drawCredit(cc, function () { cc.toBlob(function (blob) {
     var file = new File([blob], fname, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: 'تقويم ٢٠٢٧' }).catch(function () { });
@@ -1460,7 +1528,7 @@ function shareCanvas(c, fname) {
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
       toast('اتحمّلت الصورة');
     }
-  }, 'image/png'); });
+  }, 'image/png'); }); });
 }
 function toolGift() {
   openSheet('<div class="sheet-h"><b>هدية للمتابعين</b><button class="x" type="button" data-close>×</button></div>' +
@@ -1511,19 +1579,19 @@ function printYear(silent) {
     '<div style="display:flex;gap:6mm;align-items:flex-start"><div style="flex:1"><div class="p-grid" style="grid-template-columns:repeat(3,1fr)">' +
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (m) { return pMonth(y, m, true); }).join('') +
     '</div></div><div style="width:26mm;text-align:center">' + qr + '<div style="font-size:6pt;margin-top:1mm">امسح للدخول</div></div></div>' +
-    '<div class="p-foot">' + (C.phone ? C.phone + ' · ' : '') + 'تصميم وتطوير أحمد عبد العال</div></section>';
+    creditHTML('p-foot credit') + '</section>';
   for (var m = 0; m < 12; m++) {
     pages += '<section class="p-page"><div class="p-h"><h1>' + (C.name || 'تقويم ' + ar(y)) + '</h1>' +
       '<p>' + MO[m] + ' ' + ar(y) + (C.title ? ' · ' + C.title : '') + '</p></div>' +
       '<div class="p-grid big">' + pMonth(y, m) + '</div>' +
-      '<div class="p-foot">' + (C.phone ? C.phone + ' · ' : '') + 'تصميم وتطوير أحمد عبد العال</div></section>';
+      creditHTML('p-foot credit') + '</section>';
   }
   var evs = expandEvents(y);
   pages += '<section class="p-page"><div class="p-h"><h1>مناسبات ' + ar(y) + '</h1><p>إسلامية ومسيحية ووطنية</p></div>' +
     '<div style="font-size:8pt">' + evs.map(function (e) {
       var d = parseISO(e.date);
       return '<div style="display:flex;justify-content:space-between;border-bottom:.2mm solid #ddd;padding:.8mm 0"><span>' + ar(d.getDate()) + ' ' + MO[d.getMonth()] + ' · ' + WD[d.getDay()] + '</span><span>' + e.t + (e.hol ? ' (إجازة)' : '') + '</span><span>' + hijriText(e.hijri) + '</span></div>';
-    }).join('') + '</div><div class="p-foot">' + (C.phone ? C.phone + ' · ' : '') + 'تصميم وتطوير أحمد عبد العال</div></section>';
+    }).join('') + '</div>' + creditHTML('p-foot credit') + '</section>';
   $id('printArea').innerHTML = pages;
   if (!silent) setTimeout(function () { window.print(); }, 120);
 }
@@ -1639,16 +1707,17 @@ function go(v) {
 }
 
 function boot() {
-  loadState();
   C = pickClient();
-  if (C.slug) { try { localStorage.setItem('ny27_c', C.slug); } catch (e) { } }
-  if (!localStorage.getItem('ny27') && C.theme) { ST.theme = C.theme; }
-  if (!localStorage.getItem('ny27') && C.city) { ST.city = C.city; }
+  SLUG = C.slug || 'ahmed';
+  loadState();
+  if (C.slug) { try { localStorage.setItem('cal2027.lastSlug', C.slug); } catch (e) { } }
+  if (!localStorage.getItem(K('state'))) { if (C.theme) ST.theme = C.theme; if (C.city) ST.city = C.city; }
   try { if (C.slug) { var lk = $id('mfLink'); if (lk) lk.href = 'manifest-' + C.slug + '.webmanifest'; } } catch (e) { }
   applyTheme();
   updateInstallUI();
   buildHijri();
   EV = expandEvents(YEAR);
+  var fc = $id('footCredit'); if (fc) fc.innerHTML = creditHTML('credit');
   renderSplash(); initSplashFx(); renderHeader(); renderToday(); renderMonths(); renderEvents(); renderMore();
 
   /* تحديث الهجري من الموقع */

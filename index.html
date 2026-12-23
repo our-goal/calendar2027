@@ -1763,6 +1763,20 @@ function boot() {
   loadState();
   if (C.slug) { try { localStorage.setItem('cal2027.lastSlug', C.slug); } catch (e) { } }
   if (!localStorage.getItem(K('state'))) { if (C.theme) ST.theme = C.theme; if (C.city) ST.city = C.city; }
+  try {
+    var _base = location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '');
+    var _nm = 'Calendar 2027 — ' + (C.name || 'تقويم ٢٠٢٧');
+    var _man = { name: _nm, short_name: 'Calendar 2027', start_url: location.href.split('#')[0], scope: _base, display: 'standalone', dir: 'rtl', lang: 'ar', background_color: '#E9F1FB', theme_color: '#E9F1FB',
+      icons: [
+        { src: _base + 'app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: _base + 'app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: _base + 'app-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: _base + 'app-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ] };
+    var _lk = $id('mfLink');
+    if (_lk) _lk.href = URL.createObjectURL(new Blob([JSON.stringify(_man)], { type: 'application/manifest+json' }));
+    if (C.name) document.title = _nm;
+  } catch (e) { }
   applyTheme();
   updateInstallUI();
   buildHijri();

@@ -1465,7 +1465,7 @@ function toolAbout() {
     'التواريخ الهجرية محسوبة على تقويم أم القرى، وتُضبط على نتيجة الهيئة المصرية العامة للمساحة (ملف hijri.json + تعديل يدوي).<br><br>' +
     'المواقيت حساب فلكي على إحداثيات المدينة، مش نسخة رسمية.<br><br>' +
     'بدون إعلانات وبدون اشتراك.</div>' +
-    '<div class="row"><span class="l">الإصدار</span><span class="v">١.٤.٦ · بناء ٢٠٢٦١٢٢٣-٦</span></div>');
+    '<div class="row"><span class="l">الإصدار</span><span class="v">١.٤.٧ · بناء ٢٠٢٦١٢٢٣-٧</span></div>');
 }
 
 /* ---------- الصور ---------- */
@@ -1763,7 +1763,6 @@ function boot() {
   loadState();
   if (C.slug) { try { localStorage.setItem('cal2027.lastSlug', C.slug); } catch (e) { } }
   if (!localStorage.getItem(K('state'))) { if (C.theme) ST.theme = C.theme; if (C.city) ST.city = C.city; }
-  try { if (C.slug) { var lk = $id('mfLink'); if (lk) lk.href = 'manifest-' + C.slug + '.webmanifest'; } } catch (e) { }
   applyTheme();
   updateInstallUI();
   buildHijri();
